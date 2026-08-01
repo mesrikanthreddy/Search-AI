@@ -1,163 +1,140 @@
-# Search-Frontend: RAG-powered Document Search
+# IDP — Intelligent Document Processing
 
-This project implements a Retrieval-Augmented Generation (RAG) system that allows users to upload documents and then search through them using natural language queries. The system leverages OpenAI's powerful language models to understand queries, retrieve relevant document snippets, and generate concise answers based on the retrieved context.
+An MVP for algorithmic document search: upload documents, then search them
+with a **hand-written TF-IDF + cosine similarity** ranking engine. No
+external AI/LLM service is used anywhere in the backend — the ranking
+logic is plain Python, so there are no API keys to configure and nothing
+to run to get started besides the two servers below.
+
+See `docs/ARCHITECTURE.md` for the full pipeline/scaling design and
+`docs/DECISIONS.md` for why this project avoids generative AI and how
+extraction is sequenced.
 
 ## Features
 
-*   **Document Upload:** Asynchronously upload text documents to the backend.
-*   **Vector Embeddings:** Documents are processed to generate vector embeddings using OpenAI's `text-embedding-ada-002` model.
-*   **Semantic Search (RAG):**
-    *   User queries are embedded.
-    *   Cosine similarity is used to find the most relevant document snippets from the uploaded collection.
-    *   The retrieved context and the user's query are sent to a Large Language Model (LLM) (e.g., GPT-3.5 Turbo) to generate an accurate and contextualized answer.
-*   **FastAPI Backend:** A robust and efficient Python backend built with FastAPI.
-*   **React Frontend:** A user-friendly React application for interacting with the backend.
-*   **Detailed Logging & Error Handling:** Enhanced logging to aid in debugging and clearer error messages for better user experience.
+- **Document upload** — `.txt` and `.pdf` (via `pypdf`), chunked
+  paragraph-aware into ~600-word pieces for meaningful retrieval units.
+- **Persistent storage** — SQLite (`backend/idp.db`), survives restarts.
+- **Algorithmic search** — term frequency / inverse document frequency
+  vectors built fresh per query from the full corpus, ranked by cosine
+  similarity. Results are a ranked list of matching chunks with a score
+  and highlighted matched terms — not a generated "answer."
+- **Document management** — list and delete uploaded documents.
 
 ## Tech Stack
 
 **Backend:**
-*   **Python 3.x**
-*   **FastAPI:** Web framework for building APIs.
-*   **Uvicorn:** ASGI server to run FastAPI.
-*   **OpenAI Python Library:** For generating embeddings and LLM completions.
-*   **NumPy:** For numerical operations on embeddings.
-*   **python-dotenv:** For managing environment variables.
-*   **httpx:** Underlying HTTP client for OpenAI.
+- Python 3 + FastAPI + Uvicorn
+- SQLite (stdlib `sqlite3`) for persistence
+- `pypdf` for PDF text extraction
+- `numpy` for vector math only — the TF-IDF/cosine-similarity algorithm
+  itself is hand-written in `backend/tfidf.py`
 
 **Frontend:**
-*   **React.js:** JavaScript library for building user interfaces.
-*   **Fetch API:** For making HTTP requests to the backend.
+- Vite + React 18 + TypeScript
+- MUI (`@mui/material`) for components
 
 ## Installation
 
 ### Backend
 
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-2. Create a virtual environment (optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Set up your environment variables:
-   Create a `.env` file in the `backend` directory with the following variables:
-   ```env
-   CHATLLM_API_KEY=your_openai_api_key
-   CHATLLM_API_URL=https://api.openai.com/v1
-   CHATLLM_MODEL=gpt-3.5-turbo
-   CHATLLM_TEMPERATURE=0.7
-   CHATLLM_MAX_TOKENS=1000
-   ```
+No `.env` file or API key is required.
 
 ### Frontend
 
-1. Install the required dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
+
+Optionally set `VITE_API_URL` (defaults to `http://localhost:8001`) via a
+`.env.local` file — see `.env.example`.
 
 ## Usage
 
-### Running the Application
+```bash
+# Terminal 1
+cd backend && python main.py        # http://localhost:8001
 
-1. Start the backend server:
-   ```bash
-   cd backend
-   python main.py
-   ```
-   The backend will be available at `http://localhost:8000`.
-
-2. In a new terminal, start the frontend development server:
-   ```bash
-   npm start
-   ```
-   The frontend will be available at `http://localhost:3000`.
+# Terminal 2
+npm run dev                         # http://localhost:3000
+```
 
 ## API Endpoints
 
-### Backend API
+- `GET /` — API info + document count
+- `POST /api/upload` — upload a `.txt` or `.pdf` file (multipart `file` field)
+- `POST /api/search` — `{"query": "...", "top_k": 5}` → ranked chunk results
+- `GET /api/documents` — list uploaded documents
+- `DELETE /api/documents/{id}` — remove a document and its chunks
+- `GET /docs` — interactive API documentation
 
-- `GET /` - Root endpoint with API information
-- `POST /api/upload` - Upload a document for indexing
-- `POST /api/search` - Perform a search query
-- `GET /docs` - Interactive API documentation
+### Example
 
-### Example Usage
+```bash
+curl -X POST http://localhost:8001/api/upload -F "file=@document.pdf"
 
-1. Upload a document:
-   ```bash
-   curl -X POST "http://localhost:8000/api/upload" \
-        -H "Content-Type: multipart/form-data" \
-        -F "file=@path/to/your/document.txt"
-   ```
+curl -X POST http://localhost:8001/api/search \
+     -H "Content-Type: application/json" \
+     -d '{"query": "your search terms"}'
+```
 
-2. Perform a search:
-   ```bash
-   curl -X POST "http://localhost:8000/api/search" \
-        -H "Content-Type: application/json" \
-        -d '{"query": "your search query"}'
-   ```
+## How It Works
+
+1. **Upload** — text is extracted (`backend/extractors.py`) and split into
+   chunks (`backend/chunking.py`), then persisted to SQLite.
+2. **Search** — every chunk in the corpus is tokenized, a TF-IDF matrix is
+   built fresh (`backend/tfidf.py`), the query is projected into the same
+   vector space, and chunks are ranked by cosine similarity.
+3. **Result** — the top-k chunks are returned with filename, score, and
+   the specific query terms that matched, for client-side highlighting.
+
+Because TF-IDF's inverse-document-frequency term depends on the whole
+corpus, vectors are computed at query time rather than cached at upload
+time — this keeps rankings correct as new documents are added, at the
+cost of recomputing the matrix per search (fast at MVP scale).
 
 ## Project Structure
 
 ```
 Search-AI/
 ├── backend/
-│   ├── main.py              # FastAPI application entry point
-│   ├── requirements.txt      # Python dependencies
-│   ├── .env                 # Environment variables (not in version control)
-│   └── sample_document.txt  # Example document for testing
+│   ├── main.py          # FastAPI app — routes only
+│   ├── db.py            # SQLite persistence (documents, chunks)
+│   ├── extractors.py    # .txt/.pdf -> text
+│   ├── chunking.py      # paragraph-aware chunking
+│   ├── tfidf.py         # hand-written TF-IDF + cosine similarity
+│   └── requirements.txt
 ├── src/
 │   ├── components/
-│   │   ├── FileUpload.jsx    # Component for document upload
-│   │   ├── Header.jsx        # Application header
-│   │   ├── SearchBar.jsx     # Search input component
-│   │   ├── SearchComponent.js # Main search functionality
-│   │   └── ToggleAbstracts.jsx # Toggle for abstract/full text
-│   ├── pages/
-│   │   ├── AdvancedSearchPage.jsx # Advanced search interface
-│   │   ├── SearchPage.js     # Basic search page
-│   │   └── SearchPage.jsx    # Enhanced search page
-│   ├── App.js               # Main application component
-│   ├── App.jsx              # Alternative main application component
-│   ├── index.js             # React application entry point
-│   └── theme.js             # Application theme configuration
-├── public/
-│   └── index.html           # Main HTML file
-├── package.json             # Frontend dependencies and scripts
-└── README.md               # This file
+│   │   ├── Header.tsx
+│   │   ├── DocumentPanel.tsx   # upload, list, delete
+│   │   └── AskPanel.tsx        # query box + ranked results
+│   ├── api.ts            # typed fetch wrappers
+│   ├── types.ts
+│   ├── App.tsx
+│   └── main.tsx
+├── vite.config.ts
+├── tsconfig.json
+└── package.json
 ```
 
-## How It Works
+## Deferred (known scope, not silently dropped)
 
-1. **Document Upload**: Users upload text documents through the frontend interface.
-2. **Embedding Generation**: The backend processes uploaded documents to create vector embeddings using OpenAI's `text-embedding-ada-002` model.
-3. **Storage**: Document contents and their embeddings are stored in memory (in production, this would be persisted to a database).
-4. **Query Processing**: When a user submits a search query, it's converted to an embedding.
-5. **Similarity Search**: The system finds the most relevant document snippets using cosine similarity.
-6. **Response Generation**: The retrieved context and user query are sent to OpenAI's GPT model to generate a contextualized answer.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+- OCR / scanned images, DOCX and formats beyond TXT/PDF
+- Smarter ranking (BM25, n-grams, phrase matching) as the next iteration
+  on top of this TF-IDF baseline
+- Structured field/entity extraction, document classification
+- Auth, multi-tenancy, rate limiting
+- Production CORS lock-down (currently `allow_origins=["*"]` for local MVP)
+- Deployment/hosting
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-*   OpenAI for providing the powerful language models and embeddings API
-*   The FastAPI team for an excellent Python web framework
-*   The React team for the frontend library
-# Search-AI
+MIT
