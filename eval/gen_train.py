@@ -68,6 +68,26 @@ net 60|net 90|purchase order|service level|statement of work|change order|due da
 |temperature log|cold chain|customs clearance|harmonized code|country of origin|letter of credit
 """.replace("\n", "").split("|")
 
+# Unquoted multi-word noun phrases. Rule 5 puts only *quoted* text in "phrases";
+# an unquoted compound is split into single-word terms in whatever list it
+# belongs to ("early payment discount" -> should: early, payment, discount).
+# The quoted PHRASES are reused unquoted too, so the model sees the same words
+# both ways and learns that the quotes decide.
+COMPOUNDS = """
+purchase price|sales forecast|shipping cost|delivery date|vendor onboarding|tax return|expense report
+|travel policy|security audit|password reset|data retention|backup schedule|server migration
+|customer churn|renewal notice|contract amendment|lease renewal|rent increase|maintenance request
+|safety inspection|fuel surcharge|freight invoice|warehouse inventory|stock count|insurance claim
+|coverage limit|premium increase|bonus payout|salary review|hiring plan|training budget|onboarding checklist
+|incident report|outage summary|uptime target|release schedule|sprint review|bug report|feature request
+|customer complaint|survey results|price list|discount code|loyalty program|refund request|wire fee
+|bank statement|loan agreement|interest rate|mortgage payment|dividend policy|equity grant|board minutes
+|patent filing|trademark renewal|privacy notice|cookie banner|consent form|access review|vendor risk
+|supplier contract|carrier rates|pallet count|dock schedule|route plan|drone permit|battery recall
+|sensor data|model accuracy|dataset license|energy usage|solar panel|waste disposal|emissions target
+""".replace("\n", "").split("|")
+COMPOUND_RATE = 0.35  # share of examples where one term slot becomes a compound
+
 EXTS = ["pdf", "txt"]
 OTHER_EXTS = ["docx", "csv", "md", "xlsx"]
 NUM_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 12: "a dozen"}
@@ -95,6 +115,39 @@ def _clean(words):
 
 TERMS = _clean(TERMS)
 ENTITIES = _clean(ENTITIES)
+
+
+def _singular(w):
+    return w[:-1] if w.endswith("s") and len(w) > 3 else w
+
+
+def _word_seq(text):
+    return tuple(_singular(t) for t in tfidf.tokenize(text))
+
+
+def clean_compounds(candidates, heldout_nl):
+    """Keep compounds that split into >= 2 usable terms and never occur in a held-out query.
+
+    The held-out check compares token sequences with plurals folded, so
+    "late fees" is excluded if the held-out set says "late fee".
+    """
+    held = [_word_seq(nl) for nl in heldout_nl]
+
+    def in_heldout(seq):
+        n = len(seq)
+        return any(h[i:i + n] == seq for h in held for i in range(len(h) - n + 1))
+
+    out, leaked = [], []
+    for c in candidates:
+        c = c.strip().lower()
+        tokens = tfidf.tokenize(c)
+        if len(tokens) < 2 or any(t in RESERVED for t in tokens) or c in out:
+            continue
+        if in_heldout(_word_seq(c)):
+            leaked.append(c)
+            continue
+        out.append(c)
+    return out, leaked
 
 
 def join(rng, words, seps):
@@ -164,7 +217,12 @@ def topk_part(rng):
     return (n, pre, "") if rng.random() < 0.5 else (n, "", suf)
 
 
-def gen_one(rng):
+def terms_of(items):
+    """DSL terms for a list of rendered items (single words or unquoted compounds)."""
+    return [t for item in items for t in tfidf.tokenize(item)]
+
+
+def gen_one(rng, compounds):
     pool = rng.sample(TERMS + ENTITIES, 9)
     n_should = rng.choices([0, 1, 2, 3], [3, 4, 3, 1])[0]
     n_must = rng.choices([0, 1, 2, 3], [5, 3, 2, 0.5])[0]
@@ -175,7 +233,16 @@ def gen_one(rng):
     should, must, must_not = pool[:n_should], pool[3:3 + n_must], pool[6:6 + n_not]
     phrases = rng.sample(PHRASES, n_phr)
 
-    dsl = {"should": should, "must": must, "must_not": must_not, "phrases": phrases}
+    if rng.random() < COMPOUND_RATE:
+        lists = [lst for lst in (should, must, must_not) if lst] or [should]
+        target = rng.choice(lists)
+        compound = rng.choice(compounds)
+        if target:
+            target[rng.randrange(len(target))] = compound
+        else:
+            target.append(compound)
+
+    dsl = {"should": terms_of(should), "must": terms_of(must), "must_not": terms_of(must_not), "phrases": phrases}
     parts = []
 
     topk_pre = topk_suf = ""
@@ -238,11 +305,13 @@ def main():
     held_phrases = {p for h in heldout for p in h["gold"].get("phrases", [])}
     leaked = held_phrases & set(PHRASES)
     assert not leaked, f"held-out phrases in training pool: {leaked}"
+    compounds, compounds_leaked = clean_compounds(COMPOUNDS + PHRASES, held_nl)
+    print(f"{len(compounds)} compounds; {len(compounds_leaked)} dropped as held-out overlap: {compounds_leaked}")
 
     rng = random.Random(args.seed)
     seen, examples, dropped = set(), [], {"invalid": 0, "heldout_collision": 0, "duplicate": 0}
     while len(examples) < args.n_train + args.n_valid:
-        nl, dsl = gen_one(rng)
+        nl, dsl = gen_one(rng, compounds)
         try:
             target = to_compact(QueryDSL(**dsl).model_dump())
         except Exception:

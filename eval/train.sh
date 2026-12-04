@@ -2,7 +2,8 @@
 # Runs LoRA training and resumes from the latest checkpoint if the process dies.
 # Needed on this Mac: macOS intermittently kills long MLX runs with
 # "kIOGPUCommandBufferCallbackErrorImpactingInteractivity".
-# Note: a resume restores adapter weights, not Adam state. The LR is constant, so the impact is small.
+# Note: a resume restores adapter weights, not Adam state. lr_schedule in the config warms up
+# the LR on every attempt so the fresh optimizer cannot knock the adapter off course.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 CFG=eval/lora_config.yaml

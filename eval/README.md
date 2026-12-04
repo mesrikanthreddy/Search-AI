@@ -59,3 +59,40 @@ noun-phrase templates to `gen_train.py`, regenerate, retrain, re-evaluate.
 Note: `max_seq_length` must stay above the longest example (637 tokens with
 the current system prompt). At 512 the prompt alone is truncated and no
 answer tokens remain to train on.
+
+### Run 2 (2026-12-03): compound-term data fix
+
+`gen_train.py` now turns one term slot into an unquoted multi-word noun phrase
+in 35% of examples, with the target split into single-word terms
+(`"skip hiring plan"` -> `must_not: ["hiring", "plan"]`). The quoted `PHRASES`
+are reused unquoted, so the same words appear both ways and the quotes decide.
+Any compound whose words occur in a held-out query (plurals folded) is dropped
+from the pool (dropped: `renewal notice`, `fuel surcharge`).
+
+**Run 2a (discarded): the resume bug.** The Metal watchdog crashed training five
+times, and every resume spiked the loss (val 0.18 -> 0.98 after a resume at iter
+950). `train.sh` restores adapter weights but not Adam state, and the fresh
+optimizer's full-size first steps knocked the trained adapter off course. Final
+val loss 0.544, exact match 4.0%. Fix: `lr_schedule` warms the LR up from 1e-6
+over 25 optimizer steps at the start of every attempt.
+
+**Run 2b:** same data, with warmup. Two crashes, both resumed cleanly (val loss
+0.150 -> 0.097 -> 0.070).
+
+| System | Schema valid | Exact match | Execution match | p50 latency |
+|---|---|---|---|---|
+| finetuned run 1 | 82.0% | 60.7% | 72.0% | 527 ms |
+| **finetuned run 2b** | **92.0%** | 53.3% | **82.7%** | 584 ms |
+
+- The target fix worked: of run 1's 25 multi-word-term failures, 23 are now
+  valid queries and 21 return the gold result set.
+- New failure: on the 71 held-out queries whose gold has no `should`, the model
+  invents a `should` list in 45 (run 1: 11), e.g. `"documents containing
+  passwords"` -> `"should": ["policies", "data", ...]`. It sometimes puts the
+  filename glob in `should` too. The training data is skewed this way: only 95
+  of 4,000 examples are must-only, against 20 of 150 held-out queries. That skew
+  was already in run 1, so part of the jump may be run-to-run variance; repeat
+  runs would separate the two.
+
+Next: rebalance `gen_one` so must-only and must + must_not examples are common,
+then retrain.

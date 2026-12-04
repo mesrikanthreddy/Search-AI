@@ -9,6 +9,14 @@ batch_size: 1              # batch>=2 trips a Metal watchdog on this Mac/MLX ver
 grad_accumulation_steps: 2  # effective batch 2
 iters: 1200               # micro-batches = 600 optimizer steps (effective batch 2) = 0.3 epoch of 4000 examples
 learning_rate: 1.0e-4
+# Warm up the LR at the start of every attempt. train.sh resumes after Metal crashes
+# with fresh Adam state, and full-size first steps knocked a trained adapter off course
+# (run 2: val loss 0.18 -> 0.98 after a late resume). Constant 1e-4 after the warmup.
+lr_schedule:
+  name: linear_schedule
+  arguments: [1.0e-4, 1.0e-4, 1]
+  warmup: 25                # optimizer steps (= 50 iters at grad_accumulation_steps 2)
+  warmup_init: 1.0e-6
 mask_prompt: true         # loss on the assistant JSON only
 max_seq_length: 640
 grad_checkpoint: true
