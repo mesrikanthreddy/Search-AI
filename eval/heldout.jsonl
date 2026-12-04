@@ -1,0 +1,150 @@
+{"id": 1, "nl": "refund", "gold": {"should": ["refund"]}}
+{"id": 2, "nl": "anything about arbitration", "gold": {"should": ["arbitration"]}}
+{"id": 3, "nl": "documents about encryption", "gold": {"should": ["encryption"]}}
+{"id": 4, "nl": "info on the fuel surcharge", "gold": {"should": ["fuel", "surcharge"]}}
+{"id": 5, "nl": "overtime pay", "gold": {"should": ["overtime", "pay"]}}
+{"id": 6, "nl": "churn", "gold": {"should": ["churn"]}}
+{"id": 7, "nl": "anything regarding hazardous materials", "gold": {"should": ["hazardous", "materials"]}}
+{"id": 8, "nl": "liftgate delivery options", "gold": {"should": ["liftgate", "delivery", "options"]}}
+{"id": 9, "nl": "headcount numbers", "gold": {"should": ["headcount", "numbers"]}}
+{"id": 10, "nl": "what do we have on backups", "gold": {"should": ["backups"]}}
+{"id": 11, "nl": "remote work rules", "gold": {"should": ["remote", "work", "rules"]}}
+{"id": 12, "nl": "pallet wrapping", "gold": {"should": ["pallet", "wrapping"]}}
+{"id": 13, "nl": "warranty returns", "gold": {"should": ["warranty", "returns"]}}
+{"id": 14, "nl": "gift cards", "gold": {"should": ["gift", "cards"]}}
+{"id": 15, "nl": "forklift accident", "gold": {"should": ["forklift", "accident"]}}
+{"id": 16, "nl": "inventory and margin", "gold": {"should": ["inventory", "margin"]}}
+{"id": 17, "nl": "early payment discount", "gold": {"should": ["early", "payment", "discount"]}}
+{"id": 18, "nl": "authentication requirements", "gold": {"should": ["authentication", "requirements"]}}
+{"id": 19, "nl": "legal hold", "gold": {"should": ["legal", "hold"]}}
+{"id": 20, "nl": "show me stuff about cloud costs", "gold": {"should": ["cloud", "costs"]}}
+{"id": 21, "nl": "documents that mention arbitration", "gold": {"must": ["arbitration"]}}
+{"id": 22, "nl": "chunks containing both refund and warranty", "gold": {"must": ["refund", "warranty"]}}
+{"id": 23, "nl": "files that mention a late fee", "gold": {"must": ["late", "fee"]}}
+{"id": 24, "nl": "text that mentions encryption and backups", "gold": {"must": ["encryption", "backups"]}}
+{"id": 25, "nl": "passages containing hydraulic pumps", "gold": {"must": ["hydraulic", "pumps"]}}
+{"id": 26, "nl": "must mention renewal and notice", "gold": {"must": ["renewal", "notice"]}}
+{"id": 27, "nl": "results with revenue and margin", "gold": {"must": ["revenue", "margin"]}}
+{"id": 28, "nl": "content that includes confidential information", "gold": {"must": ["confidential", "information"]}}
+{"id": 29, "nl": "show me text mentioning Columbus", "gold": {"must": ["columbus"]}}
+{"id": 30, "nl": "documents mentioning Delaware", "gold": {"must": ["delaware"]}}
+{"id": 31, "nl": "find passages that contain both Kestrel and Acme", "gold": {"must": ["kestrel", "acme"]}}
+{"id": 32, "nl": "anything with the word receipt", "gold": {"must": ["receipt"]}}
+{"id": 33, "nl": "documents containing passwords", "gold": {"must": ["passwords"]}}
+{"id": 34, "nl": "entries that mention employees and headcount", "gold": {"must": ["employees", "headcount"]}}
+{"id": 35, "nl": "sections mentioning insurance", "gold": {"must": ["insurance"]}}
+{"id": 36, "nl": "records that mention steel and fittings", "gold": {"must": ["steel", "fittings"]}}
+{"id": 37, "nl": "text containing overtime", "gold": {"must": ["overtime"]}}
+{"id": 38, "nl": "items that mention Orion and credit", "gold": {"must": ["orion", "credit"]}}
+{"id": 39, "nl": "documents mentioning both robotics and vision", "gold": {"must": ["robotics", "vision"]}}
+{"id": 40, "nl": "must include penalty", "gold": {"must": ["penalty"]}}
+{"id": 41, "nl": "refund but not gift cards", "gold": {"should": ["refund"], "must_not": ["gift", "cards"]}}
+{"id": 42, "nl": "late fee, excluding Kestrel", "gold": {"should": ["late", "fee"], "must_not": ["kestrel"]}}
+{"id": 43, "nl": "encryption without backups", "gold": {"should": ["encryption"], "must_not": ["backups"]}}
+{"id": 44, "nl": "quarterly report not Brightline", "gold": {"should": ["quarterly", "report"], "must_not": ["brightline"]}}
+{"id": 45, "nl": "agreement without arbitration", "gold": {"should": ["agreement"], "must_not": ["arbitration"]}}
+{"id": 46, "nl": "anything about Acme, no credit memo", "gold": {"should": ["acme"], "must_not": ["credit", "memo"]}}
+{"id": 47, "nl": "invoice without late fee", "gold": {"should": ["invoice"], "must_not": ["late", "fee"]}}
+{"id": 48, "nl": "security policy, excluding passwords", "gold": {"should": ["security", "policy"], "must_not": ["passwords"]}}
+{"id": 49, "nl": "payment terms but not discount", "gold": {"should": ["payment", "terms"], "must_not": ["discount"]}}
+{"id": 50, "nl": "neural networks without chatbots", "gold": {"should": ["neural", "networks"], "must_not": ["chatbots"]}}
+{"id": 51, "nl": "damaged shipment excluding insurance", "gold": {"should": ["damaged", "shipment"], "must_not": ["insurance"]}}
+{"id": 52, "nl": "employees but not overtime", "gold": {"should": ["employees"], "must_not": ["overtime"]}}
+{"id": 53, "nl": "retention policy without legal hold", "gold": {"should": ["retention", "policy"], "must_not": ["legal", "hold"]}}
+{"id": 54, "nl": "Halden Labs, not the quarterly report", "gold": {"should": ["halden", "labs"], "must_not": ["quarterly", "report"]}}
+{"id": 55, "nl": "delivery issues excluding Orion", "gold": {"should": ["delivery", "issues"], "must_not": ["orion"]}}
+{"id": 56, "nl": "anything on revenue except online", "gold": {"should": ["revenue"], "must_not": ["online"]}}
+{"id": 57, "nl": "text mentioning termination but not Delaware", "gold": {"must": ["termination"], "must_not": ["delaware"]}}
+{"id": 58, "nl": "freight rates without hazardous", "gold": {"should": ["freight", "rates"], "must_not": ["hazardous"]}}
+{"id": 59, "nl": "store credit but no gift cards", "gold": {"should": ["store", "credit"], "must_not": ["gift", "cards"]}}
+{"id": 60, "nl": "Acme, excluding anything about Kestrel or Brightline", "gold": {"should": ["acme"], "must_not": ["kestrel", "brightline"]}}
+{"id": 61, "nl": "machine learning, leaving out robotics", "gold": {"should": ["machine", "learning"], "must_not": ["robotics"]}}
+{"id": 62, "nl": "data policies without encryption", "gold": {"should": ["data", "policies"], "must_not": ["encryption"]}}
+{"id": 63, "nl": "agreement mentioning confidential but excluding Halden", "gold": {"should": ["agreement"], "must": ["confidential"], "must_not": ["halden"]}}
+{"id": 64, "nl": "retail without online", "gold": {"should": ["retail"], "must_not": ["online"]}}
+{"id": 65, "nl": "accident reports excluding forklift", "gold": {"should": ["accident", "reports"], "must_not": ["forklift"]}}
+{"id": 66, "nl": "documents with the exact phrase \"Net 30\"", "gold": {"phrases": ["net 30"]}}
+{"id": 67, "nl": "\"late fee\"", "gold": {"phrases": ["late fee"]}}
+{"id": 68, "nl": "the phrase \"written notice\"", "gold": {"phrases": ["written notice"]}}
+{"id": 69, "nl": "search for \"full disk encryption\"", "gold": {"phrases": ["full disk encryption"]}}
+{"id": 70, "nl": "\"store credit\"", "gold": {"phrases": ["store credit"]}}
+{"id": 71, "nl": "exact phrase \"year over year\"", "gold": {"phrases": ["year over year"]}}
+{"id": 72, "nl": "\"legal hold\" exactly", "gold": {"phrases": ["legal hold"]}}
+{"id": 73, "nl": "find \"cross-dock\"", "gold": {"phrases": ["cross-dock"]}}
+{"id": 74, "nl": "\"hydraulic pumps\" and \"steel fittings\"", "gold": {"phrases": ["hydraulic pumps", "steel fittings"]}}
+{"id": 75, "nl": "\"Net 45\" without the word discount", "gold": {"phrases": ["net 45"], "must_not": ["discount"]}}
+{"id": 76, "nl": "\"original payment method\"", "gold": {"phrases": ["original payment method"]}}
+{"id": 77, "nl": "the phrase \"automatic renewal\" in pdfs", "gold": {"phrases": ["automatic renewal"], "filename": "*.pdf"}}
+{"id": 78, "nl": "\"neural networks\"", "gold": {"phrases": ["neural networks"]}}
+{"id": 79, "nl": "\"same-store sales\"", "gold": {"phrases": ["same-store sales"]}}
+{"id": 80, "nl": "\"accounts payable\"", "gold": {"phrases": ["accounts payable"]}}
+{"id": 81, "nl": "\"medical image analysis\" exactly", "gold": {"phrases": ["medical image analysis"]}}
+{"id": 82, "nl": "look for \"paid time off\"", "gold": {"phrases": ["paid time off"]}}
+{"id": 83, "nl": "\"fuel surcharge\" and mention weekly", "gold": {"phrases": ["fuel surcharge"], "must": ["weekly"]}}
+{"id": 84, "nl": "\"credit memo\"", "gold": {"phrases": ["credit memo"]}}
+{"id": 85, "nl": "\"liability is capped\"", "gold": {"phrases": ["liability is capped"]}}
+{"id": 86, "nl": "late fee in pdf files", "gold": {"should": ["late", "fee"], "filename": "*.pdf"}}
+{"id": 87, "nl": "encryption in txt files", "gold": {"should": ["encryption"], "filename": "*.txt"}}
+{"id": 88, "nl": "anything in the acme files about freight", "gold": {"should": ["freight"], "filename": "acme*"}}
+{"id": 89, "nl": "search halden files for encryption", "gold": {"should": ["encryption"], "filename": "halden*"}}
+{"id": 90, "nl": "files with nda in the name mentioning confidential", "gold": {"must": ["confidential"], "filename": "*nda*"}}
+{"id": 91, "nl": "revenue in files whose name contains quarterly", "gold": {"should": ["revenue"], "filename": "*quarterly*"}}
+{"id": 92, "nl": "pdfs mentioning arbitration", "gold": {"must": ["arbitration"], "filename": "*.pdf"}}
+{"id": 93, "nl": "text files about refunds", "gold": {"should": ["refunds"], "filename": "*.txt"}}
+{"id": 94, "nl": "orion files mentioning damaged", "gold": {"must": ["damaged"], "filename": "orion*"}}
+{"id": 95, "nl": "brightline pdfs about sales", "gold": {"should": ["sales"], "filename": "brightline*.pdf"}}
+{"id": 96, "nl": "acme pdfs mentioning total", "gold": {"must": ["total"], "filename": "acme*.pdf"}}
+{"id": 97, "nl": "files starting with meeting about penalty", "gold": {"should": ["penalty"], "filename": "meeting*"}}
+{"id": 98, "nl": "files with invoice in the name containing the phrase \"Net 30\"", "gold": {"phrases": ["net 30"], "filename": "*invoice*"}}
+{"id": 99, "nl": "in kestrel files, anything about notice", "gold": {"should": ["notice"], "filename": "kestrel*"}}
+{"id": 100, "nl": "halden txt files mentioning encrypted", "gold": {"must": ["encrypted"], "filename": "halden*.txt"}}
+{"id": 101, "nl": "files ending in .txt about delivery", "gold": {"should": ["delivery"], "filename": "*.txt"}}
+{"id": 102, "nl": "search pdfs for liability", "gold": {"should": ["liability"], "filename": "*.pdf"}}
+{"id": 103, "nl": "documents named ml_overview about learning", "gold": {"should": ["learning"], "filename": "ml_overview*"}}
+{"id": 104, "nl": "files with policy in the name about customers, excluding passwords", "gold": {"should": ["customers"], "must_not": ["passwords"], "filename": "*policy*"}}
+{"id": 105, "nl": "in brightline text files, refund but not gift", "gold": {"should": ["refund"], "must_not": ["gift"], "filename": "brightline*.txt"}}
+{"id": 106, "nl": "top 3 results about payment", "gold": {"should": ["payment"], "top_k": 3}}
+{"id": 107, "nl": "best match for arbitration", "gold": {"should": ["arbitration"], "top_k": 1}}
+{"id": 108, "nl": "give me 10 results on Acme", "gold": {"should": ["acme"], "top_k": 10}}
+{"id": 109, "nl": "just one result: encryption policy", "gold": {"should": ["encryption", "policy"], "top_k": 1}}
+{"id": 110, "nl": "top 2 pdfs mentioning revenue", "gold": {"must": ["revenue"], "filename": "*.pdf", "top_k": 2}}
+{"id": 111, "nl": "up to 8 results about delivery", "gold": {"should": ["delivery"], "top_k": 8}}
+{"id": 112, "nl": "first 4 hits for late fee", "gold": {"should": ["late", "fee"], "top_k": 4}}
+{"id": 113, "nl": "the single best result on churn", "gold": {"should": ["churn"], "top_k": 1}}
+{"id": 114, "nl": "20 results mentioning Kestrel", "gold": {"must": ["kestrel"], "top_k": 20}}
+{"id": 115, "nl": "top result for \"Net 30\"", "gold": {"phrases": ["net 30"], "top_k": 1}}
+{"id": 116, "nl": "show 6 results about invoices without refunds", "gold": {"should": ["invoices"], "must_not": ["refunds"], "top_k": 6}}
+{"id": 117, "nl": "top 3 txt files about policy", "gold": {"should": ["policy"], "filename": "*.txt", "top_k": 3}}
+{"id": 118, "nl": "two results on security", "gold": {"should": ["security"], "top_k": 2}}
+{"id": 119, "nl": "top 5 results for hydraulic", "gold": {"should": ["hydraulic"], "top_k": 5}}
+{"id": 120, "nl": "a dozen results about freight", "gold": {"should": ["freight"], "top_k": 12}}
+{"id": 121, "nl": "Acme pdfs mentioning late fee but not Kestrel, top 3", "gold": {"must": ["late", "fee"], "must_not": ["kestrel"], "filename": "acme*.pdf", "top_k": 3}}
+{"id": 122, "nl": "pdfs with \"written notice\" about liability", "gold": {"should": ["liability"], "phrases": ["written notice"], "filename": "*.pdf"}}
+{"id": 123, "nl": "kestrel files mentioning confidential, excluding arbitration", "gold": {"must": ["confidential"], "must_not": ["arbitration"], "filename": "kestrel*"}}
+{"id": 124, "nl": "halden files about encryption and backups but not passwords", "gold": {"should": ["encryption", "backups"], "must_not": ["passwords"], "filename": "halden*"}}
+{"id": 125, "nl": "best pdf result mentioning revenue but not online", "gold": {"must": ["revenue"], "must_not": ["online"], "filename": "*.pdf", "top_k": 1}}
+{"id": 126, "nl": "text files with \"store credit\" mentioning receipt", "gold": {"must": ["receipt"], "phrases": ["store credit"], "filename": "*.txt"}}
+{"id": 127, "nl": "acme files about refund or warranty", "gold": {"should": ["refund", "warranty"], "filename": "acme*"}}
+{"id": 128, "nl": "top 2 results mentioning Orion and freight but not rates", "gold": {"must": ["orion", "freight"], "must_not": ["rates"], "top_k": 2}}
+{"id": 129, "nl": "meeting files mentioning Acme with the phrase \"late deliveries\"", "gold": {"must": ["acme"], "phrases": ["late deliveries"], "filename": "meeting*"}}
+{"id": 130, "nl": "\"Net 45\" in kestrel files", "gold": {"phrases": ["net 45"], "filename": "kestrel*"}}
+{"id": 131, "nl": "txt files about security incidents", "gold": {"should": ["security", "incidents"], "filename": "*.txt"}}
+{"id": 132, "nl": "quarterly reports mentioning margin but not inventory, top 1", "gold": {"should": ["quarterly", "reports"], "must": ["margin"], "must_not": ["inventory"], "top_k": 1}}
+{"id": 133, "nl": "pdfs containing \"automatic renewal\" and arbitration", "gold": {"must": ["arbitration"], "phrases": ["automatic renewal"], "filename": "*.pdf"}}
+{"id": 134, "nl": "brightline files mentioning employees, excluding store, best 2", "gold": {"must": ["employees"], "must_not": ["store"], "filename": "brightline*", "top_k": 2}}
+{"id": 135, "nl": "txt files about deep learning or neural networks", "gold": {"should": ["deep", "learning", "neural", "networks"], "filename": "*.txt"}}
+{"id": 136, "nl": "halden pdfs with \"year over year\" mentioning revenue", "gold": {"must": ["revenue"], "phrases": ["year over year"], "filename": "halden*.pdf"}}
+{"id": 137, "nl": "orion files mentioning shipment, excluding forklift, top 3", "gold": {"must": ["shipment"], "must_not": ["forklift"], "filename": "orion*", "top_k": 3}}
+{"id": 138, "nl": "pdfs mentioning Brightline and refund", "gold": {"must": ["brightline", "refund"], "filename": "*.pdf"}}
+{"id": 139, "nl": "files starting with acme_invoice containing \"Net 30\" but not discount", "gold": {"phrases": ["net 30"], "must_not": ["discount"], "filename": "acme_invoice*"}}
+{"id": 140, "nl": "top 4 results about payment or invoice excluding Brightline", "gold": {"should": ["payment", "invoice"], "must_not": ["brightline"], "top_k": 4}}
+{"id": 141, "nl": "kestrel pdfs mentioning agreement but not mutual", "gold": {"must": ["agreement"], "must_not": ["mutual"], "filename": "kestrel*.pdf"}}
+{"id": 142, "nl": "\"accounts payable\" mentioning reversal", "gold": {"must": ["reversal"], "phrases": ["accounts payable"]}}
+{"id": 143, "nl": "files with policy in the name mentioning customer, top 1", "gold": {"must": ["customer"], "filename": "*policy*", "top_k": 1}}
+{"id": 144, "nl": "txt files mentioning damaged but not refund", "gold": {"must": ["damaged"], "must_not": ["refund"], "filename": "*.txt"}}
+{"id": 145, "nl": "learning, vision, and language, ml_overview file only", "gold": {"should": ["learning", "vision", "language"], "filename": "ml_overview*"}}
+{"id": 146, "nl": "acme files with \"credit memo\" and warranty", "gold": {"must": ["warranty"], "phrases": ["credit memo"], "filename": "acme*"}}
+{"id": 147, "nl": "up to 3 txt results mentioning Acme excluding Orion", "gold": {"must": ["acme"], "must_not": ["orion"], "filename": "*.txt", "top_k": 3}}
+{"id": 148, "nl": "halden files about retention, not quarterly", "gold": {"should": ["retention"], "must_not": ["quarterly"], "filename": "halden*"}}
+{"id": 149, "nl": "brightline pdfs mentioning online, best match", "gold": {"must": ["online"], "filename": "brightline*.pdf", "top_k": 1}}
+{"id": 150, "nl": "\"paid time off\" in brightline files, excluding refund", "gold": {"phrases": ["paid time off"], "must_not": ["refund"], "filename": "brightline*"}}

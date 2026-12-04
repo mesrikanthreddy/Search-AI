@@ -1,0 +1,21 @@
+{
+  "system": "finetuned",
+  "n": 150,
+  "schema_validity": 0.82,
+  "exact_match": 0.6066666666666667,
+  "execution_match": 0.72,
+  "mean_topk_jaccard": 0.7266666666666667,
+  "latency_p50_s": 0.5267437500006054,
+  "latency_p95_s": 0.7454244999971706,
+  "errors": {
+    "schema_invalid": 25,
+    "missing_term": 10,
+    "unsupported_term": 9,
+    "top_k_error": 8,
+    "filename_error": 7,
+    "extra_term": 7,
+    "phrase_error": 4,
+    "missed_exclusion": 2,
+    "invalid_json": 2
+  }
+}

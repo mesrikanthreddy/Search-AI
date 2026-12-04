@@ -208,3 +208,9 @@ backend/venv/
 backend/__pycache__/
 backend/*.pyc
 backend/idp.db
+
+# REQ-001 eval: regenerable or large artifacts
+eval/data/
+eval/adapters/
+eval/logs/
+eval/results/*.jsonl

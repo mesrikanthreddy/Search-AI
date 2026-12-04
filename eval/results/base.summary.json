@@ -1,0 +1,20 @@
+{
+  "system": "base",
+  "n": 150,
+  "schema_validity": 0.82,
+  "exact_match": 0.32,
+  "execution_match": 0.6866666666666666,
+  "mean_topk_jaccard": 0.7155555555555555,
+  "latency_p50_s": 1.6445832499885,
+  "latency_p95_s": 2.54659370801528,
+  "errors": {
+    "missing_term": 37,
+    "wrong_operator": 35,
+    "phrase_error": 33,
+    "schema_invalid": 27,
+    "filename_error": 8,
+    "extra_term": 4,
+    "missed_exclusion": 2,
+    "top_k_error": 2
+  }
+}

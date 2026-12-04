@@ -6,8 +6,8 @@ used to add two vectors together. Term frequency, inverse document
 frequency, and the vector space model are implemented from scratch below.
 """
 
-import math
 import re
+from dataclasses import dataclass
 from typing import Dict, List
 
 import numpy as np
@@ -85,3 +85,24 @@ def rank(query_vector: np.ndarray, matrix: np.ndarray) -> np.ndarray:
     if matrix.shape[0] == 0:
         return np.zeros(0)
     return matrix @ query_vector
+
+
+@dataclass
+class Index:
+    """TF-IDF index over a list of chunk texts."""
+
+    token_lists: List[List[str]]
+    vocab: Dict[str, int]
+    idf: np.ndarray
+    matrix: np.ndarray
+
+    def score(self, query_tokens: List[str]) -> np.ndarray:
+        """Cosine similarity of the query against every indexed chunk."""
+        return rank(vectorize_query(query_tokens, self.vocab, self.idf), self.matrix)
+
+
+def build_index(texts: List[str]) -> Index:
+    token_lists = [tokenize(text) for text in texts]
+    vocab = build_vocabulary(token_lists)
+    idf = compute_idf(token_lists, vocab)
+    return Index(token_lists, vocab, idf, build_tfidf_matrix(token_lists, vocab, idf))

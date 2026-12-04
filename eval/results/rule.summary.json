@@ -1,0 +1,13 @@
+{
+  "system": "rule",
+  "n": 150,
+  "schema_validity": 1.0,
+  "exact_match": 0.9733333333333334,
+  "execution_match": 0.98,
+  "mean_topk_jaccard": 0.98,
+  "latency_p50_s": 2.187499194405973e-05,
+  "latency_p95_s": 6.024999311193824e-05,
+  "errors": {
+    "filename_error": 4
+  }
+}
