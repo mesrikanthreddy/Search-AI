@@ -1,0 +1,26 @@
+# REQ-001 LoRA SFT: Qwen2.5-1.5B-Instruct -> IDP Query DSL. Run from repo root:
+#   eval/train.sh   (resumes after macOS Metal watchdog crashes)
+model: Qwen/Qwen2.5-1.5B-Instruct
+train: true
+data: eval/data
+fine_tune_type: lora
+num_layers: 16            # top 16 of 28 blocks (memory: this machine runs near swap)
+batch_size: 1              # batch>=2 trips a Metal watchdog on this Mac/MLX version (diagnosed 2026-12-03)
+grad_accumulation_steps: 2  # effective batch 2
+iters: 1200               # micro-batches = 600 optimizer steps (effective batch 2) = 0.3 epoch of 4000 examples
+learning_rate: 1.0e-4
+mask_prompt: true         # loss on the assistant JSON only
+max_seq_length: 640
+grad_checkpoint: true
+steps_per_report: 25
+steps_per_eval: 1000
+val_batches: 50
+save_every: 25                # frequent: macOS kills long MLX runs every few minutes here
+seed: 42
+adapter_path: eval/adapters/qwen2.5-1.5b-dsl
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+  rank: 16
+  scale: 20.0
+  dropout: 0.05

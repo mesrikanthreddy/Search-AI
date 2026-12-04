@@ -43,6 +43,7 @@ cd backend
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+# for tests: pip install -r requirements-dev.txt && python -m pytest
 ```
 
 No `.env` file or API key is required.
@@ -71,6 +72,9 @@ npm run dev                         # http://localhost:3000
 - `GET /` — API info + document count
 - `POST /api/upload` — upload a `.txt` or `.pdf` file (multipart `file` field)
 - `POST /api/search` — `{"query": "...", "top_k": 5}` → ranked chunk results
+- `POST /api/search/dsl` — structured query (`must`, `should`, `must_not`,
+  `phrases`, `filename` glob, `top_k`), strictly validated; see
+  `docs/REQ-001-finetuned-query-dsl.md`
 - `GET /api/documents` — list uploaded documents
 - `DELETE /api/documents/{id}` — remove a document and its chunks
 - `GET /docs` — interactive API documentation
@@ -110,6 +114,8 @@ Search-AI/
 │   ├── extractors.py    # .txt/.pdf -> text
 │   ├── chunking.py      # paragraph-aware chunking
 │   ├── tfidf.py         # hand-written TF-IDF + cosine similarity
+│   ├── query_dsl.py     # Query DSL schema + deterministic executor
+│   ├── tests/           # pytest suite (run: venv/bin/python -m pytest)
 │   └── requirements.txt
 ├── src/
 │   ├── components/

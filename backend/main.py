@@ -2,11 +2,13 @@ import logging
 
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List, Literal, Optional
 
 import db
 import tfidf
+import translator
+from query_dsl import QueryDSL, execute as execute_dsl
 from chunking import chunk_text
 from extractors import extract_text, SUPPORTED_EXTENSIONS
 
@@ -51,6 +53,11 @@ class SearchResponse(BaseModel):
     results: List[SearchResultItem]
 
 
+class DSLSearchResponse(BaseModel):
+    query: QueryDSL  # normalized/canonical form of the submitted query
+    results: List[SearchResultItem]
+
+
 @app.get("/")
 async def root():
     documents = db.list_documents()
@@ -62,6 +69,8 @@ async def root():
         "endpoints": {
             "upload": "/api/upload",
             "search": "/api/search",
+            "search_dsl": "/api/search/dsl",
+            "search_nl": "/api/search/nl",
             "documents": "/api/documents",
             "docs": "/docs",
         },
@@ -115,52 +124,92 @@ async def delete_document(document_id: int):
     return {"message": "Document deleted"}
 
 
-@app.post("/api/search", response_model=SearchResponse)
-async def search(query: SearchQuery):
-    if not query.query.strip():
-        raise HTTPException(status_code=400, detail="Search query cannot be empty")
-
+def _require_rows():
     rows = db.get_all_chunks()
     if not rows:
         raise HTTPException(
             status_code=400,
             detail="No documents indexed for search. Please upload documents first.",
         )
+    return rows
 
-    document_ids = [r[0] for r in rows]
-    filenames = [r[1] for r in rows]
-    chunk_texts = [r[2] for r in rows]
 
-    token_lists = [tfidf.tokenize(text) for text in chunk_texts]
-    vocab = tfidf.build_vocabulary(token_lists)
-    idf = tfidf.compute_idf(token_lists, vocab)
-    matrix = tfidf.build_tfidf_matrix(token_lists, vocab, idf)
-
-    query_tokens = tfidf.tokenize(query.query)
-    query_vector = tfidf.vectorize_query(query_tokens, vocab, idf)
-    scores = tfidf.rank(query_vector, matrix)
-
-    top_k = max(1, query.top_k or 5)
-    ranked_indices = scores.argsort()[::-1][:top_k]
+def keyword_search(query_text: str, top_k: int, rows) -> List[SearchResultItem]:
+    index = tfidf.build_index([r[2] for r in rows])
+    query_tokens = tfidf.tokenize(query_text)
+    scores = index.score(query_tokens)
 
     query_token_set = set(query_tokens)
     results = []
-    for idx in ranked_indices:
+    for idx in scores.argsort()[::-1][: max(1, top_k)]:
         score = float(scores[idx])
         if score <= 0:
             continue
-        matched_terms = sorted(query_token_set & set(token_lists[idx]))
+        document_id, filename, chunk_text = rows[idx]
         results.append(
             SearchResultItem(
-                document_id=document_ids[idx],
-                filename=filenames[idx],
-                chunk_text=chunk_texts[idx],
+                document_id=document_id,
+                filename=filename,
+                chunk_text=chunk_text,
                 score=score,
-                matched_terms=matched_terms,
+                matched_terms=sorted(query_token_set & set(index.token_lists[idx])),
             )
         )
+    return results
 
-    return SearchResponse(query=query.query, results=results)
+
+@app.post("/api/search", response_model=SearchResponse)
+async def search(query: SearchQuery):
+    if not query.query.strip():
+        raise HTTPException(status_code=400, detail="Search query cannot be empty")
+    rows = _require_rows()
+    return SearchResponse(query=query.query, results=keyword_search(query.query, query.top_k or 5, rows))
+
+
+@app.post("/api/search/dsl", response_model=DSLSearchResponse)
+async def search_dsl(query: QueryDSL):
+    rows = _require_rows()
+    results = [SearchResultItem(**r) for r in execute_dsl(query, rows)]
+    return DSLSearchResponse(query=query, results=results)
+
+
+class NLSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+
+
+class NLSearchResponse(BaseModel):
+    query: str
+    mode: Literal["dsl", "keyword_fallback"]
+    dsl: Optional[QueryDSL] = None
+    fallback_reason: Optional[Literal["translator_unavailable", "invalid_translation"]] = None
+    results: List[SearchResultItem]
+
+
+@app.post("/api/search/nl", response_model=NLSearchResponse)
+def search_nl(req: NLSearchRequest):
+    # Sync handler on purpose: model generation is blocking, so FastAPI runs it in a worker thread.
+    if not req.query.strip():
+        raise HTTPException(status_code=400, detail="Search query cannot be empty")
+    rows = _require_rows()
+
+    generate = translator.get_translator()
+    reason = "translator_unavailable"
+    if generate is not None:
+        dsl, errors = translator.translate(req.query, generate)
+        if dsl is not None:
+            if errors:
+                logger.info("Translation succeeded on retry after: %s", errors[0])
+            results = [SearchResultItem(**r) for r in execute_dsl(dsl, rows)]
+            return NLSearchResponse(query=req.query, mode="dsl", dsl=dsl, results=results)
+        logger.warning("Translation rejected twice, falling back to keyword search: %s", errors)
+        reason = "invalid_translation"
+
+    return NLSearchResponse(
+        query=req.query,
+        mode="keyword_fallback",
+        fallback_reason=reason,
+        results=keyword_search(req.query, 5, rows),
+    )
 
 
 if __name__ == "__main__":

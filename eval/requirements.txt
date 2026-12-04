@@ -1,0 +1,4 @@
+mlx-lm==0.28.*
+pydantic==2.10.4
+numpy==2.2.1
+transformers>=4.46,<5

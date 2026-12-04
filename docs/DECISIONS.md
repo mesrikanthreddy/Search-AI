@@ -81,6 +81,18 @@ corpus. Cost then scales with *query volume on a filtered subset*, not
 with *total data stored*, which is what makes the economics viable at
 terabyte scale.
 
+## Scoped exception: fine-tuned model for query translation only (REQ-001)
+
+**Decision (2026-12-03):** allow one small, self-hosted, LoRA-fine-tuned
+open-weight model whose *only* job is translating a natural-language search
+request into the structured Query DSL (`docs/REQ-001-finetuned-query-dsl.md`).
+
+**Why this doesn't break the no-generative-AI rule:** the model produces a
+*query*, not content. Its output is schema-validated before execution, and
+every result still comes from the deterministic engine, so no text reaches the
+user that isn't on the page. It runs locally (no per-token API cost), and
+invalid output falls back to plain keyword search.
+
 ## Known infrastructure gotcha (this environment)
 
 Port `8000` is permanently held by an unrelated local service
